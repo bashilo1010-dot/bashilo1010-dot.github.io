@@ -24,8 +24,8 @@
     grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
   .card{background:var(--card);border-radius:20px;overflow:hidden;
     box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column}
-  .poster{height:190px;display:flex;align-items:center;justify-content:center;
-    position:relative;overflow:hidden}
+  .poster{aspect-ratio:2/3;position:relative;overflow:hidden;background:#000}
+  .poster img{width:100%;height:100%;object-fit:cover;display:block}
   .poster .emoji{font-size:5.5rem;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));z-index:1}
   .poster .year{position:absolute;bottom:10px;left:12px;background:rgba(0,0,0,.45);
     padding:3px 10px;border-radius:999px;font-size:.85rem}
@@ -77,22 +77,22 @@
 
   const movies = [
     {
-      he:"מפלצת של בית", en:"Monster House", year:2006, emoji:"🏚️", cls:"p1",
+      he:"מפלצת של בית", en:"Monster House", year:2006, img:"img/monster-house.jpg",
       tag:"אנימציה · אימה-קומדיה",
       sum:"שלושה ילדים מגלים שהבית המוזנח מול הבית של אחד מהם הוא בעצם יצור חי שבולע כל מי שמתקרב. כשאף מבוגר לא מאמין להם, הם צריכים לעצור אותו לבד, דווקא בליל כל הקדושים."
     },
     {
-      he:"שכחו אותי בבית", en:"Home Alone", year:1990, emoji:"🏠", cls:"p2",
+      he:"שכחו אותי בבית", en:"Home Alone", year:1990, img:"img/home-alone.jpg",
       tag:"קומדיה משפחתית · חג המולד",
       sum:"משפחה גדולה טסה לחופשת חג המולד ושוכחת בבית את הבן הצעיר, קווין בן השמונה. בהתחלה הוא נהנה מהחופש, אבל אז שני פורצים מסמנים את הבית, וקווין הופך אותו למלכודת ענקית כדי להגן עליו."
     },
     {
-      he:"אני והחבר'ה", en:"Stand by Me", year:1986, emoji:"🛤️", cls:"p3",
+      he:"אני והחבר'ה", en:"Stand by Me", year:1986, img:"img/stand-by-me.jpg",
       tag:"דרמת התבגרות · מסע",
       sum:"קיץ אחד בשנות ה-50 ארבעה חברים בני 12 יוצאים ברגל לאורך פסי הרכבת לחפש נער שנעלם. במהלך המסע הם מתמודדים עם פחדים, סודות משפחתיים ומה זה אומר להיות חברים באמת."
     },
     {
-      he:"האפי ניו ייר", en:"New Year's Eve", year:2011, emoji:"🎆", cls:"p4",
+      he:"New Year's Eve", en:"", year:2011, img:"img/new-years-eve.jpg",
       tag:"קומדיה רומנטית · סיפורים משתלבים",
       sum:"יום אחד בניו יורק לפני חצות של השנה החדשה, וכמה סיפורים שמשתלבים זה בזה: זוגות, זרים ובודדים שמחפשים אהבה או הזדמנות שנייה. ביניהם אשטון קוצ'ר, שנתקע במעלית עם שכנה שהוא לא מכיר."
     }
@@ -104,13 +104,13 @@
 
   document.getElementById("grid").innerHTML = movies.map(m => `
     <article class="card">
-      <div class="poster ${m.cls}">
-        <span class="emoji">${m.emoji}</span>
+      <div class="poster">
+        <img src="${m.img}" alt="${m.he}" loading="lazy">
         <span class="year">${m.year}</span>
       </div>
       <div class="body">
         <h2>${m.he}</h2>
-        <div class="en">${m.en}</div>
+        ${m.en ? `<div class="en">${m.en}</div>` : ""}
         <span class="tag">${m.tag}</span>
         <p class="sum">${m.sum}</p>
         <a class="btn vote" href="${wa('🎬 אני מצביע/ה ל: ' + m.he)}" target="_blank" rel="noopener">
