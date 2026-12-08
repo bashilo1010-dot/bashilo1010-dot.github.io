@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>איזה סרט רואים?</title>
+<meta name="theme-color" content="#14122b">
+<style>
+  :root{
+    --bg:#14122b; --card:#1f1c3d; --text:#f4f2ff; --muted:#b7b2d9;
+    --wa:#25d366; --wa-dark:#1da851; --accent:#ffcf4a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    background:radial-gradient(circle at 20% 0%,#2b2560 0%,var(--bg) 55%);
+    color:var(--text);min-height:100vh;
+    padding:24px 16px calc(40px + env(safe-area-inset-bottom));
+  }
+  header{text-align:center;margin-bottom:24px}
+  header h1{font-size:1.9rem;margin-bottom:6px}
+  header p{color:var(--muted);font-size:1rem}
+  .grid{display:grid;gap:18px;max-width:1000px;margin:0 auto;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .card{background:var(--card);border-radius:20px;overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column}
+  .poster{height:190px;display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden}
+  .poster .emoji{font-size:5.5rem;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));z-index:1}
+  .poster .year{position:absolute;bottom:10px;left:12px;background:rgba(0,0,0,.45);
+    padding:3px 10px;border-radius:999px;font-size:.85rem}
+  .p1{background:linear-gradient(160deg,#3d2b1f,#6b3f1d 50%,#1a1a1a)}
+  .p2{background:linear-gradient(160deg,#b31b1b,#e8e8e8 140%)}
+  .p3{background:linear-gradient(160deg,#2f5233,#8a6b3d)}
+  .p4{background:linear-gradient(160deg,#0b1d4d,#7b2ff7 70%,#ffcf4a 140%)}
+  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .body h2{font-size:1.35rem}
+  .body .en{color:var(--muted);font-size:.9rem;margin-top:-6px}
+  .tag{display:inline-block;background:rgba(255,207,74,.15);color:var(--accent);
+    font-size:.8rem;padding:3px 10px;border-radius:999px;align-self:flex-start}
+  .body p.sum{line-height:1.55;font-size:.98rem;flex:1}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;
+    border:none;border-radius:14px;padding:13px;font-size:1.05rem;font-weight:700;
+    cursor:pointer;text-decoration:none;font-family:inherit;width:100%}
+  .vote{background:var(--wa);color:#05310f}
+  .vote:active{background:var(--wa-dark)}
+  .recommend{max-width:1000px;margin:28px auto 0;background:var(--card);
+    border-radius:20px;padding:20px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .recommend h2{font-size:1.3rem;margin-bottom:4px}
+  .recommend p{color:var(--muted);margin-bottom:14px}
+  .recommend input{width:100%;padding:13px 14px;border-radius:12px;border:2px solid #3a3670;
+    background:#14122b;color:var(--text);font-size:1rem;font-family:inherit;margin-bottom:10px}
+  .recommend input:focus{outline:none;border-color:var(--accent)}
+  .rec-btn{background:var(--accent);color:#2a1f00}
+  .rec-btn:disabled{opacity:.45;cursor:not-allowed}
+  .wa-ico{width:22px;height:22px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎬 איזה סרט רואים?</h1>
+  <p>מצביעים בלחיצה, וההצבעה נשלחת ישר בוואטסאפ</p>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<section class="recommend">
+  <h2>💡 יש לך סרט אחר?</h2>
+  <p>כתוב את שם הסרט ושלח לי המלצה</p>
+  <input id="recInput" type="text" placeholder="שם הסרט..." maxlength="80" autocomplete="off">
+  <button class="btn rec-btn" id="recBtn" disabled>שלח המלצה בוואטסאפ</button>
+</section>
+
+<script>
+  const PHONE = "972526387388";
+
+  const movies = [
+    {
+      he:"מפלצת של בית", en:"Monster House", year:2006, emoji:"🏚️", cls:"p1",
+      tag:"אנימציה · אימה-קומדיה",
+      sum:"שלושה ילדים מגלים שהבית המוזנח מול הבית של אחד מהם הוא בעצם יצור חי שבולע כל מי שמתקרב. כשאף מבוגר לא מאמין להם, הם צריכים לעצור אותו לבד, דווקא בליל כל הקדושים."
+    },
+    {
+      he:"שכחו אותי בבית", en:"Home Alone", year:1990, emoji:"🏠", cls:"p2",
+      tag:"קומדיה משפחתית · חג המולד",
+      sum:"משפחה גדולה טסה לחופשת חג המולד ושוכחת בבית את הבן הצעיר, קווין בן השמונה. בהתחלה הוא נהנה מהחופש, אבל אז שני פורצים מסמנים את הבית, וקווין הופך אותו למלכודת ענקית כדי להגן עליו."
+    },
+    {
+      he:"אני והחבר'ה", en:"Stand by Me", year:1986, emoji:"🛤️", cls:"p3",
+      tag:"דרמת התבגרות · מסע",
+      sum:"קיץ אחד בשנות ה-50 ארבעה חברים בני 12 יוצאים ברגל לאורך פסי הרכבת לחפש נער שנעלם. במהלך המסע הם מתמודדים עם פחדים, סודות משפחתיים ומה זה אומר להיות חברים באמת."
+    },
+    {
+      he:"האפי ניו ייר", en:"New Year's Eve", year:2011, emoji:"🎆", cls:"p4",
+      tag:"קומדיה רומנטית · סיפורים משתלבים",
+      sum:"יום אחד בניו יורק לפני חצות של השנה החדשה, וכמה סיפורים שמשתלבים זה בזה: זוגות, זרים ובודדים שמחפשים אהבה או הזדמנות שנייה. ביניהם אשטון קוצ'ר, שנתקע במעלית עם שכנה שהוא לא מכיר."
+    }
+  ];
+
+  const waIcon = '<svg class="wa-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>';
+
+  const wa = text => `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`;
+
+  document.getElementById("grid").innerHTML = movies.map(m => `
+    <article class="card">
+      <div class="poster ${m.cls}">
+        <span class="emoji">${m.emoji}</span>
+        <span class="year">${m.year}</span>
+      </div>
+      <div class="body">
+        <h2>${m.he}</h2>
+        <div class="en">${m.en}</div>
+        <span class="tag">${m.tag}</span>
+        <p class="sum">${m.sum}</p>
+        <a class="btn vote" href="${wa('🎬 אני מצביע/ה ל: ' + m.he)}" target="_blank" rel="noopener">
+          ${waIcon} הצבע לסרט הזה
+        </a>
+      </div>
+    </article>`).join("");
+
+  const recInput = document.getElementById("recInput");
+  const recBtn = document.getElementById("recBtn");
+  recInput.addEventListener("input", () => { recBtn.disabled = !recInput.value.trim(); });
+  recInput.addEventListener("keydown", e => { if (e.key === "Enter" && !recBtn.disabled) recBtn.click(); });
+  recBtn.addEventListener("click", () => {
+    const name = recInput.value.trim();
+    if (!name) return;
+    window.open(wa("💡 אני ממליץ/ה על סרט אחר: " + name), "_blank");
+  });
+</script>
+</body>
+</html>
